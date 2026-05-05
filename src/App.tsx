@@ -1,3 +1,7 @@
+import { Routes, Route, Link } from 'react-router-dom';
+import About from './pages/About';
+import Privacy from './pages/Privacy';
+import Contact from './pages/Contact';
 import { useState, useMemo, useCallback } from 'react';
 import type { CalcState, Opening } from './types';
 import { calculate, DEFAULT_STATE, STORAGE_KEY, clamp, SHEET_OPTIONS, COMPLEXITY_OPTIONS } from './calc';
@@ -194,7 +198,7 @@ export default function App() {
   </div>
 
   <p class="disc">Results are estimates. Always verify with your contractor or supplier before purchasing.</p>
-  <script>window.onload=function(){window.print();}<\/script>
+  <script>window.onload=function(){window.print();}</script>
 </body>
 </html>`;
 
@@ -202,28 +206,10 @@ export default function App() {
     if (pw) { pw.document.write(html); pw.document.close(); }
   }
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
-      {/* ── Header ─────────────────────────────────────────────────────── */}
-      <header className="bg-slate-900/80 border-b border-slate-800 backdrop-blur-sm sticky top-0 z-40 no-print">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-lg" aria-hidden="true">
-              🔧
-            </div>
-            <div>
-              <h1 className="text-base font-bold text-white leading-none">Drywall Calculator</h1>
-              <p className="text-xs text-slate-400">Free professional material estimator</p>
-            </div>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
-            Real-time calculation
-          </div>
-        </div>
-      </header>
-
-      {/* ── Hero ───────────────────────────────────────────────────────── */}
+  // ── Calculator page JSX (rendered on "/") ─────────────────────────────────
+  const calculatorPage = (
+    <>
+      {/* ── Hero ─────────────────────────────────────────────────────── */}
       <div className="max-w-6xl mx-auto px-4 pt-10 pb-4 text-center no-print">
         <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-2">
           Drywall Material Calculator
@@ -234,11 +220,11 @@ export default function App() {
         </p>
       </div>
 
-      {/* ── Main grid ──────────────────────────────────────────────────── */}
+      {/* ── Main grid ───────────────────────────────────────────────── */}
       <main className="max-w-6xl mx-auto px-4 py-6" id="calculator" aria-label="Drywall calculator">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
 
-          {/* ── Left: Inputs ─────────────────────────────────────────── */}
+          {/* ── Left: Inputs ──────────────────────────────────────── */}
           <div className="space-y-4">
 
             {/* Room Dimensions */}
@@ -322,23 +308,63 @@ export default function App() {
             </div>
           </div>
 
-          {/* ── Right: Results ───────────────────────────────────────── */}
+          {/* ── Right: Results ─────────────────────────────────────── */}
           <aside aria-label="Calculation results" aria-live="polite" aria-atomic="true">
             <ResultsCard results={results} state={state} onPrint={handlePrint} />
           </aside>
         </div>
       </main>
 
-      {/* ── FAQ ────────────────────────────────────────────────────────── */}
+      {/* ── FAQ ──────────────────────────────────────────────────────── */}
       <FAQSection />
+    </>
+  );
 
-      {/* ── Footer ─────────────────────────────────────────────────────── */}
-      <footer className="border-t border-slate-800 py-8 text-center text-slate-600 text-xs no-print">
-        <p>© {new Date().getFullYear()} DrywallCalculator.pro · Free professional construction estimator</p>
-        <p className="mt-1">Results are estimates. Always verify with your contractor or supplier.</p>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950">
+      {/* ── Header with Navigation ───────────────────────────────────── */}
+      <header className="bg-slate-900/80 border-b border-slate-800 backdrop-blur-sm sticky top-0 z-40 no-print">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center text-lg" aria-hidden="true">
+                🔧
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-white leading-none">Drywall Calculator</h1>
+                <p className="text-xs text-slate-400">Free professional material estimator</p>
+              </div>
+            </div>
+            <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" aria-hidden="true"></span>
+              Real-time calculation
+            </div>
+          </div>
+
+          {/* Navigation Links */}
+          <nav className="flex flex-wrap gap-4 text-sm border-t border-slate-800 pt-3 mt-1">
+            <Link to="/" className="text-slate-300 hover:text-blue-400 transition-colors">Calculator</Link>
+            <Link to="/about" className="text-slate-300 hover:text-blue-400 transition-colors">About</Link>
+            <Link to="/privacy" className="text-slate-300 hover:text-blue-400 transition-colors">Privacy</Link>
+            <Link to="/contact" className="text-slate-300 hover:text-blue-400 transition-colors">Contact</Link>
+          </nav>
+        </div>
+      </header>
+
+      {/* ── Routed content ───────────────────────────────────────────── */}
+      <Routes>
+        <Route path="/" element={calculatorPage} />
+        <Route path="/about" element={<About />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/contact" element={<Contact />} />
+      </Routes>
+
+      {/* ── Footer ───────────────────────────────────────────────────── */}
+      <footer className="text-center py-8 text-slate-500 text-sm border-t border-slate-800 mt-12">
+        © 2026 Drywall Calculator Pro | Estimates are approximate. Verify with local suppliers.
       </footer>
 
-      {/* ── Toast ──────────────────────────────────────────────────────── */}
+      {/* ── Toast ────────────────────────────────────────────────────── */}
       {toast && (
         <Toast
           message={toast.msg}
